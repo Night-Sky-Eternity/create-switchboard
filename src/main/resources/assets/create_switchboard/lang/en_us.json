@@ -1,0 +1,13 @@
+{
+  "itemGroup.create_switchboard": "Example Mod Tab",
+  "block.create_switchboard.example_block": "Example Block",
+  "item.create_switchboard.example_item": "Example Item",
+
+  "create_switchboard.configuration.title": "Create: Switchboard Configs",
+  "create_switchboard.configuration.section.create_switchboard.common.toml": "Create: Switchboard Configs",
+  "create_switchboard.configuration.section.create_switchboard.common.toml.title": "Create: Switchboard Configs",
+  "create_switchboard.configuration.items": "Item List",
+  "create_switchboard.configuration.logDirtBlock": "Log Dirt Block",
+  "create_switchboard.configuration.magicNumberIntroduction": "Magic Number Text",
+  "create_switchboard.configuration.magicNumber": "Magic Number"
+}
