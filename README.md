@@ -55,8 +55,13 @@ See [brainmade.org](https://brainmade.org/) to learn more about the position I s
 - The project is licensed under Apache-2.0; see [LICENSE](LICENSE).
 - Template files supplied by the [NeoForged Mod Generator](https://neoforged.net/mod-generator/)
   are covered by the MIT license in [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt).
+- Some source files contain code copied from [Create](https://github.com/Creators-of-Create/Create),
+  which is licensed under MIT. Each of these files keeps Create's copyright and license notice in a comment at the top.
+  Create's assets (textures, models, lang files) are all rights reserved and are not copied.
 
 ## Credits
 
 - [Stelar](https://github.com/StelarDream)
+- [Create](https://github.com/Creators-of-Create/Create) by simibubi and the Create team.
+  This project is an add-on for it and reuses a few small parts of its code.
 - Project structure initially generated with the [NeoForged Mod Generator](https://neoforged.net/mod-generator/).
