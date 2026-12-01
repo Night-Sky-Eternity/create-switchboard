@@ -1,7 +1,6 @@
 package com.nightskyeternity.switchboard.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.nightskyeternity.switchboard.CreateSwitchboard;
 import com.nightskyeternity.switchboard.api.SwitchboardPanelHolder;
 import com.nightskyeternity.switchboard.panels.SwitchboardPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
@@ -54,8 +53,7 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
     private void switchboard$remove(CallbackInfo ci) {
         if (switchboard$panels == null) return;
         for (SwitchboardPanelBehaviour b : switchboard$panels.values())
-            if (b.isActive())
-                b.remove();
+            if (b.isActive()) b.remove();
     }
 
     @Inject(method = "destroy", at = @At("TAIL"))

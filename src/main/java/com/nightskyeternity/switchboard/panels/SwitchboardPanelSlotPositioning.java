@@ -53,16 +53,13 @@ public class SwitchboardPanelSlotPositioning extends ValueBoxTransform {
     @Override
     public boolean testHit(LevelAccessor level, BlockPos pos, BlockState state, Vec3 localHit) {
         Vec3 offset = getLocalOffset(level, pos, state);
-        if (offset == null)
-            return false;
+        if (offset == null) return false;
         return localHit.distanceTo(offset) < scale / 2;
     }
 
     @Override
     public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-        TransformStack.of(ms)
-                .rotate(FactoryPanelBlock.getYRot(state) + Mth.PI, Direction.UP)
-                .rotate(-FactoryPanelBlock.getXRot(state), Direction.EAST);
+        TransformStack.of(ms).rotate(FactoryPanelBlock.getYRot(state) + Mth.PI, Direction.UP).rotate(-FactoryPanelBlock.getXRot(state), Direction.EAST);
     }
 
 }
