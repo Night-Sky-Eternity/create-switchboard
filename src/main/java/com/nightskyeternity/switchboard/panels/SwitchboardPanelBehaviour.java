@@ -9,11 +9,17 @@ import org.apache.commons.lang3.NotImplementedException;
 
 
 public class SwitchboardPanelBehaviour extends FilteringBehaviour {
+    private final PanelSlot slot;
     public boolean active;
 
 
     public SwitchboardPanelBehaviour(SmartBlockEntity be, PanelSlot slot) {
         super(be, new SwitchboardPanelSlotPositioning(slot));
+        this.slot = slot;
+    }
+
+    public PanelSlot getSlot() {
+        return slot;
     }
 
     @Override

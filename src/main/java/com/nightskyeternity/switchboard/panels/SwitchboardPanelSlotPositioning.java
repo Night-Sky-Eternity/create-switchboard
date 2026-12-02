@@ -27,6 +27,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class SwitchboardPanelSlotPositioning extends ValueBoxTransform {
@@ -43,6 +44,21 @@ public class SwitchboardPanelSlotPositioning extends ValueBoxTransform {
         vec = VecHelper.rotateCentered(vec, Mth.RAD_TO_DEG * FactoryPanelBlock.getXRot(state) + 90, Axis.X);
         vec = VecHelper.rotateCentered(vec, Mth.RAD_TO_DEG * FactoryPanelBlock.getYRot(state), Axis.Y);
         return vec;
+    }
+
+    public static AABB getBoxOfSlot(BlockState state, PanelSlot slot) {
+        float xRot = Mth.RAD_TO_DEG * FactoryPanelBlock.getXRot(state) + 90;
+        float yRot = Mth.RAD_TO_DEG * FactoryPanelBlock.getYRot(state);
+        Direction connectedDirection = FactoryPanelBlock.connectedDirection(state);
+        Vec3 inflateAxes = VecHelper.axisAlingedPlaneOf(connectedDirection);
+
+        Vec3 vec = new Vec3(.25 + slot.xOffset * .5, 1 / 16f, .25 + slot.yOffset * .5);
+        vec = VecHelper.rotateCentered(vec, 180, Axis.Y);
+        vec = VecHelper.rotateCentered(vec, xRot, Axis.X);
+        vec = VecHelper.rotateCentered(vec, yRot, Axis.Y);
+
+        return new AABB(vec, vec).inflate(1 / 16f)
+                .inflate(inflateAxes.x * 3 / 16f, inflateAxes.y * 3 / 16f, inflateAxes.z * 3 / 16f);
     }
 
     @Override

@@ -27,12 +27,6 @@ public class DropHandler {
         int create = fpbe.activePanels();
         int custom = holder.switchboard$activePanels();
 
-        StringBuilder drops = new StringBuilder();
-        for (ItemEntity drop : event.getDrops()) {
-            drops.append(drop.getItem()).append("; ");
-        }
-        CreateSwitchboard.LOGGER.info("Gauge broken: create={} switchboard={} drops=[{}]", create, custom, drops);
-
         if (!(create == 0 && custom > 0)) return;
 
         Iterator<ItemEntity> it = event.getDrops().iterator();
@@ -40,7 +34,6 @@ public class DropHandler {
             ItemEntity drop = it.next();
             if (AllBlocks.FACTORY_GAUGE.isIn(drop.getItem())) {
                 it.remove();
-                CreateSwitchboard.LOGGER.info("Removed one extra Factory Gauge from drops");
                 break;
             }
         }

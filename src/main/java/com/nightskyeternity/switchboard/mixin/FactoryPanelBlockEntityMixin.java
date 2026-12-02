@@ -1,14 +1,19 @@
 package com.nightskyeternity.switchboard.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.nightskyeternity.switchboard.api.SwitchboardPanelHolder;
 import com.nightskyeternity.switchboard.panels.SwitchboardPanelBehaviour;
+import com.nightskyeternity.switchboard.panels.SwitchboardPanelSlotPositioning;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +29,15 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
     public EnumMap<PanelSlot, SwitchboardPanelBehaviour> switchboard$panels;
 
     @Unique
+    private VoxelShape switchboard$mergedShape;
+
+    @Unique
+    private VoxelShape switchboard$mergedFrom;
+
+    @Unique
+    private int switchboard$mergedMask;
+
+    @Unique
     @Override
     public int switchboard$activePanels() {
         if (switchboard$panels == null) return 0;
@@ -31,6 +45,16 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
         for (SwitchboardPanelBehaviour b : switchboard$panels.values())
             if (b.isActive()) result++;
         return result;
+    }
+
+    @Unique
+    private int switchboard$activeMask() {
+        if (switchboard$panels == null) return 0;
+
+        int mask = 0;
+        for (var entry : switchboard$panels.entrySet())
+            if (entry.getValue().isActive()) mask |= 1 << entry.getKey().ordinal();
+        return mask;
     }
 
     @Inject(method = "addBehaviours", at = @At("TAIL"))
@@ -69,5 +93,29 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
             ItemStack stack = b.getItemStack(entry.getKey());
             Block.popResource(level, self.getBlockPos(), stack.copy());
         }
+    }
+
+    @ModifyReturnValue(method = "getShape", at = @At("RETURN"))
+    private VoxelShape switchboard$getShape(VoxelShape original) {
+        int mask = switchboard$activeMask();
+        if (mask == 0) return original;
+
+        if (switchboard$mergedShape != null && original == switchboard$mergedFrom && mask == switchboard$mergedMask)
+            return switchboard$mergedShape;
+
+        var self = (FactoryPanelBlockEntity) (Object) this;
+        BlockState state = self.getBlockState();
+
+        VoxelShape result = original;
+        for (var entry : switchboard$panels.entrySet()) {
+            if (!entry.getValue().isActive()) continue;
+
+            result = Shapes.or(result, Shapes.create(SwitchboardPanelSlotPositioning.getBoxOfSlot(state, entry.getKey())));
+        }
+
+        switchboard$mergedFrom = original;
+        switchboard$mergedMask = mask;
+        switchboard$mergedShape = result;
+        return result;
     }
 }
