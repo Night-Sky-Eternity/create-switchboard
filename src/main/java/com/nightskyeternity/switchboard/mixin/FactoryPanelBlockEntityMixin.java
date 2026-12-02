@@ -8,6 +8,9 @@ import com.nightskyeternity.switchboard.panels.SwitchboardPanelSlotPositioning;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.createmod.catnip.nbt.NBTHelper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -25,17 +28,17 @@ import java.util.List;
 
 @Mixin(FactoryPanelBlockEntity.class)
 public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
+
     @Unique
     public EnumMap<PanelSlot, SwitchboardPanelBehaviour> switchboard$panels;
 
+    // Shape cache
     @Unique
-    private VoxelShape switchboard$mergedShape;
-
+    private VoxelShape switchboard$cachedShape;
     @Unique
-    private VoxelShape switchboard$mergedFrom;
-
+    private VoxelShape switchboard$cachedFrom;
     @Unique
-    private int switchboard$mergedMask;
+    private boolean switchboard$redraw;
 
     @Unique
     @Override
@@ -45,16 +48,6 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
         for (SwitchboardPanelBehaviour b : switchboard$panels.values())
             if (b.isActive()) result++;
         return result;
-    }
-
-    @Unique
-    private int switchboard$activeMask() {
-        if (switchboard$panels == null) return 0;
-
-        int mask = 0;
-        for (var entry : switchboard$panels.entrySet())
-            if (entry.getValue().isActive()) mask |= 1 << entry.getKey().ordinal();
-        return mask;
     }
 
     @Inject(method = "addBehaviours", at = @At("TAIL"))
@@ -95,27 +88,58 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
         }
     }
 
+    // ---- Shape ----
+
     @ModifyReturnValue(method = "getShape", at = @At("RETURN"))
     private VoxelShape switchboard$getShape(VoxelShape original) {
-        int mask = switchboard$activeMask();
-        if (mask == 0) return original;
-
-        if (switchboard$mergedShape != null && original == switchboard$mergedFrom && mask == switchboard$mergedMask)
-            return switchboard$mergedShape;
+        if (switchboard$panels == null) return original;
+        if (switchboard$cachedShape != null && switchboard$cachedFrom == original) return switchboard$cachedShape;
 
         var self = (FactoryPanelBlockEntity) (Object) this;
         BlockState state = self.getBlockState();
 
-        VoxelShape result = original;
+        VoxelShape mine = Shapes.empty();
         for (var entry : switchboard$panels.entrySet()) {
             if (!entry.getValue().isActive()) continue;
-
-            result = Shapes.or(result, Shapes.create(SwitchboardPanelSlotPositioning.getBoxOfSlot(state, entry.getKey())));
+            mine = Shapes.or(mine, Shapes.create(SwitchboardPanelSlotPositioning.getBoxOfSlot(state, entry.getKey())));
         }
 
-        switchboard$mergedFrom = original;
-        switchboard$mergedMask = mask;
-        switchboard$mergedShape = result;
-        return result;
+        switchboard$cachedFrom = original;
+        switchboard$cachedShape = mine.isEmpty() ? original : Shapes.or(original, mine);
+        return switchboard$cachedShape;
+    }
+
+    // Server: call when one of the panels is enabled/disabled
+    @Unique
+    @Override
+    public void switchboard$invalidateShape() {
+        var self = (FactoryPanelBlockEntity) (Object) this;
+        switchboard$cachedShape = null;
+        switchboard$cachedFrom = null;
+        switchboard$redraw = true;
+        self.sendData();
+    }
+
+    // Server -> client: attach the marker
+    @Inject(method = "write", at = @At("TAIL"))
+    private void switchboard$write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+        if (clientPacket && switchboard$redraw) {
+            NBTHelper.putMarker(tag, "SwitchboardRedraw");
+            switchboard$redraw = false;
+        }
+    }
+
+    // Client: react to the marker
+    @Inject(method = "read", at = @At("TAIL"))
+    private void switchboard$read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+        if (clientPacket && tag.contains("SwitchboardRedraw")) {
+            switchboard$cachedShape = null;
+            switchboard$cachedFrom = null;
+
+            var self = (FactoryPanelBlockEntity) (Object) this;
+            Level level = self.getLevel();
+            if (level != null)
+                level.sendBlockUpdated(self.getBlockPos(), self.getBlockState(), self.getBlockState(), 16);
+        }
     }
 }
