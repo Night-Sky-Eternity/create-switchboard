@@ -32,14 +32,6 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
     @Unique
     public EnumMap<PanelSlot, SwitchboardPanelBehaviour> switchboard$panels;
 
-    // Shape cache
-    @Unique
-    private VoxelShape switchboard$cachedShape;
-    @Unique
-    private VoxelShape switchboard$cachedFrom;
-    @Unique
-    private boolean switchboard$redraw;
-
     @Unique
     @Override
     public int switchboard$activePanels() {
@@ -85,61 +77,6 @@ public class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
             if (!b.isActive()) continue;
             ItemStack stack = b.getItemStack(entry.getKey());
             Block.popResource(level, self.getBlockPos(), stack.copy());
-        }
-    }
-
-    // ---- Shape ----
-
-    @ModifyReturnValue(method = "getShape", at = @At("RETURN"))
-    private VoxelShape switchboard$getShape(VoxelShape original) {
-        if (switchboard$panels == null) return original;
-        if (switchboard$cachedShape != null && switchboard$cachedFrom == original) return switchboard$cachedShape;
-
-        var self = (FactoryPanelBlockEntity) (Object) this;
-        BlockState state = self.getBlockState();
-
-        VoxelShape mine = Shapes.empty();
-        for (var entry : switchboard$panels.entrySet()) {
-            if (!entry.getValue().isActive()) continue;
-            mine = Shapes.or(mine, Shapes.create(SwitchboardPanelSlotPositioning.getBoxOfSlot(state, entry.getKey())));
-        }
-
-        switchboard$cachedFrom = original;
-        switchboard$cachedShape = mine.isEmpty() ? original : Shapes.or(original, mine);
-        return switchboard$cachedShape;
-    }
-
-    // Server: call when one of the panels is enabled/disabled
-    @Unique
-    @Override
-    public void switchboard$invalidateShape() {
-        var self = (FactoryPanelBlockEntity) (Object) this;
-        switchboard$cachedShape = null;
-        switchboard$cachedFrom = null;
-        switchboard$redraw = true;
-        self.sendData();
-    }
-
-    // Server -> client: attach the marker
-    @Inject(method = "write", at = @At("TAIL"))
-    private void switchboard$write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
-        if (clientPacket && switchboard$redraw) {
-            NBTHelper.putMarker(tag, "SwitchboardRedraw");
-            switchboard$redraw = false;
-        }
-    }
-
-    // Client: react to the marker
-    @Inject(method = "read", at = @At("TAIL"))
-    private void switchboard$read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
-        if (clientPacket && tag.contains("SwitchboardRedraw")) {
-            switchboard$cachedShape = null;
-            switchboard$cachedFrom = null;
-
-            var self = (FactoryPanelBlockEntity) (Object) this;
-            Level level = self.getLevel();
-            if (level != null)
-                level.sendBlockUpdated(self.getBlockPos(), self.getBlockState(), self.getBlockState(), 16);
         }
     }
 }
