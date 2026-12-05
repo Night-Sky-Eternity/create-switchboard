@@ -57,8 +57,7 @@ public class SwitchboardPanelSlotPositioning extends ValueBoxTransform {
         vec = VecHelper.rotateCentered(vec, xRot, Axis.X);
         vec = VecHelper.rotateCentered(vec, yRot, Axis.Y);
 
-        return new AABB(vec, vec).inflate(1 / 16f)
-                .inflate(inflateAxes.x * 3 / 16f, inflateAxes.y * 3 / 16f, inflateAxes.z * 3 / 16f);
+        return new AABB(vec, vec).inflate(1 / 16f).inflate(inflateAxes.x * 3 / 16f, inflateAxes.y * 3 / 16f, inflateAxes.z * 3 / 16f);
     }
 
     @Override
