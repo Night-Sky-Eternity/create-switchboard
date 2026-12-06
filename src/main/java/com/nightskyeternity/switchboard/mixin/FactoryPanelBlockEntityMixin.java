@@ -71,6 +71,19 @@ public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHo
         ((FactoryPanelBlockEntity) (Object) this).sendData();
     }
 
+    // TEMP : only until we have proper place/remouve hooks
+    @Override
+    public void switchboard$enablePanel(PanelSlot slot) {
+        switchboard$panel(slot).enable();
+        switchboard$invalidateShape();
+    }
+
+    @Override
+    public void switchboard$disablePanel(PanelSlot slot) {
+        switchboard$panel(slot).disable();
+        switchboard$invalidateShape();
+    }
+
     // Injections
     @Inject(method = "addBehaviours", at = @At("TAIL"))
     private void switchboard$addBehaviours(List<BlockEntityBehaviour> behaviours, CallbackInfo ci) {
