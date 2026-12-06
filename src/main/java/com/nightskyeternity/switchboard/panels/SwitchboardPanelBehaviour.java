@@ -5,6 +5,7 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.Pane
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -20,8 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 
-
-public class SwitchboardPanelBehaviour extends FilteringBehaviour {
+public class SwitchboardPanelBehaviour extends BlockEntityBehaviour {
 
     private static final EnumMap<PanelSlot, BehaviourType<SwitchboardPanelBehaviour>> TYPES = new EnumMap<>(PanelSlot.class);
 
@@ -34,7 +34,7 @@ public class SwitchboardPanelBehaviour extends FilteringBehaviour {
     private boolean active;
 
     public SwitchboardPanelBehaviour(SmartBlockEntity be, PanelSlot slot) {
-        super(be, new SwitchboardPanelSlotPositioning(slot));
+        super(be);
         this.slot = slot;
     }
 
@@ -54,7 +54,6 @@ public class SwitchboardPanelBehaviour extends FilteringBehaviour {
         return slot;
     }
 
-    @Override
     public boolean isActive() {
         return active;
     }
@@ -108,8 +107,6 @@ public class SwitchboardPanelBehaviour extends FilteringBehaviour {
     public void disable() {
         destroy();
         active = false;
-        count = 0;
-        setFilter(ItemStack.EMPTY);
         blockEntity.notifyUpdate();
     }
 
