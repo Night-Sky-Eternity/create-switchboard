@@ -6,6 +6,11 @@ import com.nightskyeternity.switchboard.panels.SwitchboardPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +29,15 @@ public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHo
     @Unique
     private EnumMap<PanelSlot, SwitchboardPanelBehaviour> switchboard$panels;
 
+    // shape cache
+    @Unique
+    private VoxelShape switchboard$cachedShape;
+    @Unique
+    private VoxelShape switchboard$cachedFrom;
+    @Unique
+    private boolean switchboard$redraw;
+
+    // Interface
     @Override
     public Collection<SwitchboardPanelBehaviour> switchboard$panels() {
         return switchboard$panels.values();
@@ -42,6 +56,15 @@ public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHo
         return n;
     }
 
+    @Override
+    public void switchboard$invalidateShape() {
+        switchboard$cachedShape = null;
+        switchboard$cachedFrom = null;
+        switchboard$redraw = true;
+        ((FactoryPanelBlockEntity) (Object) this).sendData();
+    }
+
+    // Injections
     @Inject(method = "addBehaviours", at = @At("TAIL"))
     private void switchboard$addBehaviours(List<BlockEntityBehaviour> behaviours, CallbackInfo ci) {
         switchboard$panels = SwitchboardPanelBehaviour.createAll((FactoryPanelBlockEntity) (Object) this);
@@ -62,4 +85,29 @@ public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHo
     private void switchboard$destroy(CallbackInfo ci) {
         switchboard$panels.values().forEach(SwitchboardPanelBehaviour::onHostDestroyed);
     }
+
+    @Inject(method = "write", at = @At("TAIL"))
+    private void switchboard$write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+        if (clientPacket && switchboard$redraw) {
+            tag.putBoolean("SwitchboardRedraw", true);
+            switchboard$redraw = false;
+        }
+    }
+
+    @Inject(method = "read", at = @At("TAIL"))
+    private void switchboard$read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
+        if (clientPacket && tag.contains("SwitchboardRedraw")) {
+            switchboard$cachedShape = null;
+            switchboard$cachedFrom = null;
+
+            var self = (FactoryPanelBlockEntity) (Object) this;
+            Level level = self.getLevel();
+
+            if (level == null) return;
+
+            var state = self.getBlockState();
+            level.sendBlockUpdated(self.getBlockPos(), state, state, Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
 }

@@ -12,4 +12,6 @@ public interface SwitchboardPanelHolder {
     SwitchboardPanelBehaviour switchboard$panel(FactoryPanelBlock.PanelSlot slot);
 
     int switchboard$activePanels();
+
+    void switchboard$invalidateShape();
 }
