@@ -11,6 +11,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.EnumMap;
 import java.util.Locale;
@@ -70,6 +73,11 @@ public class SwitchboardPanelBehaviour extends FilteringBehaviour {
         Level level = getWorld();
         if (level == null || level.isClientSide()) return;
         Block.popResource(level, getPos(), getItemStack().copy());
+    }
+
+    // ---- Shape logic ----
+    public VoxelShape getShape(BlockState state) {
+        return Shapes.create(SwitchboardPanelSlotPositioning.getBoxOfSlot(state, slot));
     }
 
     // ---- Panel logic ----

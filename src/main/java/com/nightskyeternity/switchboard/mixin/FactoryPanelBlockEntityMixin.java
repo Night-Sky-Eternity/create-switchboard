@@ -1,8 +1,10 @@
 package com.nightskyeternity.switchboard.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.nightskyeternity.switchboard.api.SwitchboardPanelHolder;
 import com.nightskyeternity.switchboard.panels.SwitchboardPanelBehaviour;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -10,8 +12,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,6 +29,8 @@ import java.util.List;
 @Mixin(FactoryPanelBlockEntity.class)
 public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHolder {
 
+    @Shadow
+    public EnumMap<PanelSlot, FactoryPanelBehaviour> panels;
     // Set in addBehaviours(), which SmartBlockEntity's constructor calls.
     // Reminder: Don't add an initializer: it would run AFTER the super constructor and wipe the map.
     @Unique
@@ -86,6 +93,30 @@ public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHo
         switchboard$panels.values().forEach(SwitchboardPanelBehaviour::onHostDestroyed);
     }
 
+    @ModifyReturnValue(method = "getShape", at = @At("RETURN"))
+    private VoxelShape switchboard$getShape(VoxelShape original) {
+        // 1. cache hit? return cachedShape
+        if (switchboard$panels == null) return original;
+        if (switchboard$cachedShape != null && switchboard$cachedFrom == original) return switchboard$cachedShape;
+
+        // 2. build "mine" from the active panels
+        var self = (FactoryPanelBlockEntity) (Object) this;
+        BlockState state = self.getBlockState();
+
+        VoxelShape mine = Shapes.empty();
+        for (var b : switchboard$panels.values()) {
+            if (!b.isActive()) continue;
+            mine = Shapes.or(mine, b.getShape(state));
+        }
+
+        // 3. store cachedFrom / cachedShape
+        switchboard$cachedFrom = original; // stores the pointer
+        switchboard$cachedShape = mine.isEmpty() ? original : Shapes.or(original, mine);
+
+        // 4. return the merged shape (or original if mine is empty)
+        return switchboard$cachedShape;
+    }
+
     @Inject(method = "write", at = @At("TAIL"))
     private void switchboard$write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci) {
         if (clientPacket && switchboard$redraw) {
@@ -105,7 +136,7 @@ public abstract class FactoryPanelBlockEntityMixin implements SwitchboardPanelHo
 
             if (level == null) return;
 
-            var state = self.getBlockState();
+            BlockState state = self.getBlockState();
             level.sendBlockUpdated(self.getBlockPos(), state, state, Block.UPDATE_KNOWN_SHAPE);
         }
     }
