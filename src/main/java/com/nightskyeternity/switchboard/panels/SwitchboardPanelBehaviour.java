@@ -16,6 +16,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 
 
@@ -96,6 +98,19 @@ public class SwitchboardPanelBehaviour extends FilteringBehaviour {
     public ItemStack getItemStack() {
         // TODO: return the panel's item
         throw new UnsupportedOperationException("TODO: getItemStack");
+    }
+
+    public void enable() {
+        active = true;
+        blockEntity.notifyUpdate();
+    }
+
+    public void disable() {
+        destroy();
+        active = false;
+        count = 0;
+        setFilter(ItemStack.EMPTY);
+        blockEntity.notifyUpdate();
     }
 
     // ---- Persistence: nest under a per-slot key ----
