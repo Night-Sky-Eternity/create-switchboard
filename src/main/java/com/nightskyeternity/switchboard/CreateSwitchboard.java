@@ -1,6 +1,7 @@
 package com.nightskyeternity.switchboard;
 
 import com.mojang.logging.LogUtils;
+import com.nightskyeternity.switchboard.content.gauge.SwitchboardPanelTypes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -19,6 +20,8 @@ public class CreateSwitchboard {
         modEventBus.addListener(this::commonSetup);
 
         NeoForge.EVENT_BUS.register(this);
+        
+        SwitchboardPanelTypes.SWITCHBOARD_PANEL_TYPES.register(modEventBus);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
