@@ -2,6 +2,9 @@
   "required": true,
   "package": "com.nightskyeternity.switchboard.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FactoryPanelBlockEntityMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
