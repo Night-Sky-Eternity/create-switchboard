@@ -20,13 +20,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/**
- * TEMPORARY DEBUG TOOL. Delete this whole file before a real build.
- * <p>
- * Right-click a Factory Gauge with a stick to put a Blank panel in the targeted
- * slot, sneak + right-click to remove it. Use an EMPTY slot for now:
- * slot ownership (Create vs Switchboard) is not handled yet.
- */
 @EventBusSubscriber(modid = CreateSwitchboard.MODID)
 public class DebugPanelToggle {
 
