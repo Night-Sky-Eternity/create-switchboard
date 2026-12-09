@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "entries": [
+    "create_switchboard:remove_free_gauge"
+  ]
+}

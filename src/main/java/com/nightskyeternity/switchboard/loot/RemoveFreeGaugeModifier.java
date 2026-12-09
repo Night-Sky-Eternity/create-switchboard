@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
+import org.jetbrains.annotations.NotNull;
 
 public class RemoveFreeGaugeModifier extends LootModifier {
     public static final MapCodec<RemoveFreeGaugeModifier> CODEC = RecordCodecBuilder.mapCodec(
@@ -23,7 +24,7 @@ public class RemoveFreeGaugeModifier extends LootModifier {
     }
 
     @Override
-    protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
+    protected @NotNull ObjectArrayList<ItemStack> doApply(@NotNull ObjectArrayList<ItemStack> loot, LootContext context) {
         BlockEntity be = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
         if (!(be instanceof FactoryPanelBlockEntity fpbe)) return loot;
 
@@ -41,7 +42,7 @@ public class RemoveFreeGaugeModifier extends LootModifier {
     }
 
     @Override
-    public MapCodec<? extends IGlobalLootModifier> codec() {
+    public @NotNull MapCodec<? extends IGlobalLootModifier> codec() {
         return CODEC;
     }
 }
