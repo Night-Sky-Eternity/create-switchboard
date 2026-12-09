@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 
 @EventBusSubscriber(modid = CreateSwitchboard.MODID)
 public class SwitchboardRegistries {
-    public static final ResourceLocation PANEL_TYPE_ID = ResourceLocation.fromNamespaceAndPath(CreateSwitchboard.MODID, "gauge_type");
+    public static final ResourceLocation PANEL_TYPE_ID = ResourceLocation.fromNamespaceAndPath(CreateSwitchboard.MODID, "panel_type");
     public static final ResourceKey<Registry<PanelType>> PANEL_TYPE_KEY = ResourceKey.createRegistryKey(PANEL_TYPE_ID);
 
     public static final Registry<PanelType> PANEL_TYPES = new RegistryBuilder<>(PANEL_TYPE_KEY).sync(true).create();
@@ -25,10 +25,10 @@ public class SwitchboardRegistries {
 /*
  Example usage (didn't want to put it in that class, since it's content, not api work) :
  ```java
- public static final DeferredRegister<GaugeType> OWN_GAUGE_TYPES =
-         DeferredRegister.create(GAUGE_TYPE_KEY, CreateSwitchboard.MODID);
+ public static final DeferredRegister<PanelType> OWN_PANEL_TYPES =
+         DeferredRegister.create(PANEL_TYPE_KEY, CreateSwitchboard.MODID);
 
- public static final DeferredHolder<GaugeType, GaugeType> BLANK =
-         OWN_GAUGE_TYPES.register("blank", () -> new BlankGaugeType());
+ public static final DeferredHolder<PanelType, PanelType> BLANK =
+         OWN_PANEL_TYPES.register("blank", () -> new BlankPanelType());
  ```
 */

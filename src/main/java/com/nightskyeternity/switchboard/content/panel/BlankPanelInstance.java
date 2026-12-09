@@ -1,4 +1,4 @@
-package com.nightskyeternity.switchboard.content.gauge;
+package com.nightskyeternity.switchboard.content.panel;
 
 import com.nightskyeternity.switchboard.api.PanelInstance;
 import com.nightskyeternity.switchboard.api.PanelType;

@@ -40,6 +40,10 @@ public class CustomPanelBehaviour extends BlockEntityBehaviour {
         notifyUpdate();
     }
 
+    public int count() {
+        return panels.size();
+    }
+
     public void remove(PanelSlot slot) {
         if (panels.remove(slot) != null) notifyUpdate();
     }

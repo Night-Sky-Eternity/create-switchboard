@@ -1,7 +1,7 @@
 package com.nightskyeternity.switchboard.debug;
 
 import com.nightskyeternity.switchboard.CreateSwitchboard;
-import com.nightskyeternity.switchboard.content.gauge.SwitchboardPanelTypes;
+import com.nightskyeternity.switchboard.content.panel.SwitchboardPanelTypes;
 import com.nightskyeternity.switchboard.panel.CustomPanelBehaviour;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
