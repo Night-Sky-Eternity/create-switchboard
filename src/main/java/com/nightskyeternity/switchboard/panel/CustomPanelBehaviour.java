@@ -4,6 +4,7 @@ import com.nightskyeternity.switchboard.api.PanelInstance;
 import com.nightskyeternity.switchboard.api.PanelType;
 import com.nightskyeternity.switchboard.api.SwitchboardRegistries;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -58,6 +59,10 @@ public class CustomPanelBehaviour extends BlockEntityBehaviour {
     }
 
     private void notifyUpdate() {
+        if (blockEntity instanceof FactoryPanelBlockEntity fpbe) {
+            fpbe.redraw = true;
+            fpbe.lastShape = null;
+        }
         blockEntity.setChanged();
         blockEntity.sendData();
     }
