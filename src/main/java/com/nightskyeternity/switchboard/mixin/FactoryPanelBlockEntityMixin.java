@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nightskyeternity.switchboard.panel.CustomPanelBehaviour;
+import com.nightskyeternity.switchboard.panel.PanelOccupancy;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -29,7 +30,7 @@ public abstract class FactoryPanelBlockEntityMixin {
         var self = (FactoryPanelBlockEntity) (Object) this;
 
         CustomPanelBehaviour sidecar = self.getBehaviour(CustomPanelBehaviour.TYPE);
-        return sidecar == null ? 0 : original + sidecar.count();
+        return sidecar == null ? original : original + sidecar.count();
     }
 
     // undo our activePanels() addition: only vanilla gauges drop items here
@@ -40,11 +41,14 @@ public abstract class FactoryPanelBlockEntityMixin {
         return sidecar == null ? total : total - sidecar.count();
     }
 
+    @WrapOperation(method = "addPanel", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;isActive()Z"))
+    private boolean switchboard$includeCustomInAddPanel(FactoryPanelBehaviour panel, Operation<Boolean> original) {
+        return PanelOccupancy.isOccupied(panel, original.call(panel));
+    }
+
+
     @WrapOperation(method = "getShape", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;isActive()Z"))
     private boolean switchboard$includeCustomInShape(FactoryPanelBehaviour panel, Operation<Boolean> original) {
-        var self = (FactoryPanelBlockEntity) (Object) this;
-        CustomPanelBehaviour sidecar = self.getBehaviour(CustomPanelBehaviour.TYPE);
-
-        return original.call(panel) || (sidecar != null && sidecar.isTaken(panel.getPanelPosition().slot()));
+        return PanelOccupancy.isOccupied(panel, original.call(panel));
     }
 }
