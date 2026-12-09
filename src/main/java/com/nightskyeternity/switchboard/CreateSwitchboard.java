@@ -20,7 +20,7 @@ public class CreateSwitchboard {
         modEventBus.addListener(this::commonSetup);
 
         NeoForge.EVENT_BUS.register(this);
-        
+
         SwitchboardPanelTypes.SWITCHBOARD_PANEL_TYPES.register(modEventBus);
     }
 

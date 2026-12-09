@@ -1,11 +1,8 @@
 package com.nightskyeternity.switchboard.panel;
 
-import com.nightskyeternity.switchboard.CreateSwitchboard;
-import com.nightskyeternity.switchboard.Reporter;
 import com.nightskyeternity.switchboard.api.PanelInstance;
 import com.nightskyeternity.switchboard.api.PanelType;
 import com.nightskyeternity.switchboard.api.SwitchboardRegistries;
-import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
@@ -26,12 +23,11 @@ import static com.nightskyeternity.switchboard.Reporter.reportBadData;
 
 public class CustomPanelBehaviour extends BlockEntityBehaviour {
     public static final BehaviourType<CustomPanelBehaviour> TYPE = new BehaviourType<>();
-
+    private static final String NBT_KEY = "SwitchboardGauges";
     private final Map<PanelSlot, PanelInstance> panels = new EnumMap<>(PanelSlot.class);
 
     public CustomPanelBehaviour(SmartBlockEntity be) {
         super(be);
-        CreateSwitchboard.LOGGER.info("Sidecar attached at {}", be.getBlockPos());
     }
 
     @Override
@@ -61,8 +57,6 @@ public class CustomPanelBehaviour extends BlockEntityBehaviour {
         blockEntity.setChanged();
         blockEntity.sendData();
     }
-
-    private static final String NBT_KEY = "SwitchboardGauges";
 
     @Override
     public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
