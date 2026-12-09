@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class FactoryPanelBlockMixin {
     @WrapOperation(method = "canBeReplaced", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;isActive()Z"))
     private boolean switchboard$includeCustomInCanBeReplaced(FactoryPanelBehaviour panel, Operation<Boolean> original) {
-        return PanelOccupancy.isOccupied(panel, original.call(panel));
+        return PanelOccupancy.isOccupied(panel);
     }
 }

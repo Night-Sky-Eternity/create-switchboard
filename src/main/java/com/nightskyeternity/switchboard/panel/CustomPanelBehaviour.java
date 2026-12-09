@@ -36,9 +36,11 @@ public class CustomPanelBehaviour extends BlockEntityBehaviour {
         return TYPE;
     }
 
-    public void put(PanelSlot slot, PanelInstance gauge) {
+    public boolean put(PanelSlot slot, PanelInstance gauge) {
+        if (PanelOccupancy.isOccupied(blockEntity, slot)) return false;
         panels.put(slot, gauge);
         notifyUpdate();
+        return true;
     }
 
     public int count() {

@@ -43,12 +43,12 @@ public abstract class FactoryPanelBlockEntityMixin {
 
     @WrapOperation(method = "addPanel", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;isActive()Z"))
     private boolean switchboard$includeCustomInAddPanel(FactoryPanelBehaviour panel, Operation<Boolean> original) {
-        return PanelOccupancy.isOccupied(panel, original.call(panel));
+        return PanelOccupancy.isOccupied(panel);
     }
 
 
     @WrapOperation(method = "getShape", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour;isActive()Z"))
     private boolean switchboard$includeCustomInShape(FactoryPanelBehaviour panel, Operation<Boolean> original) {
-        return PanelOccupancy.isOccupied(panel, original.call(panel));
+        return PanelOccupancy.isOccupied(panel);
     }
 }
