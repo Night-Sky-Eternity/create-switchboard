@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.BiConsumer;
 
-import static com.nightskyeternity.switchboard.Reporter.reportBadData;
+import static com.nightskyeternity.switchboard.Reporter.report;
 
 public class CustomPanelBehaviour extends BlockEntityBehaviour {
     public static final BehaviourType<CustomPanelBehaviour> TYPE = new BehaviourType<>();
@@ -162,7 +162,7 @@ public class CustomPanelBehaviour extends BlockEntityBehaviour {
             try {
                 slot = PanelSlot.valueOf(slotName);
             } catch (IllegalArgumentException e) {
-                reportBadData(blockEntity, "Unknown slot '" + slotName + "'");
+                report(blockEntity, "Unknown slot '" + slotName + "'");
                 continue;
             }
 
@@ -170,12 +170,12 @@ public class CustomPanelBehaviour extends BlockEntityBehaviour {
             ResourceLocation typeId = ResourceLocation.tryParse(typeName);
             Optional<PanelType> type = typeId == null ? Optional.empty() : SwitchboardRegistries.PANEL_TYPES.getOptional(typeId);
             if (type.isEmpty()) {
-                reportBadData(blockEntity, "Unknown gauge type '" + typeName + "'");
+                report(blockEntity, "Unknown gauge type '" + typeName + "'");
                 continue;
             }
 
             if (!seen.add(slot)) {
-                reportBadData(blockEntity, "Duplicate slot '" + slotName + "'");
+                report(blockEntity, "Duplicate slot '" + slotName + "'");
                 continue;
             }
 

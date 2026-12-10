@@ -8,14 +8,17 @@ public final class Reporter {
     private Reporter() {
     }
 
-    public static void reportBadData(@Nullable BlockEntity be, String problem) {
-        String message = problem;
+    public static void report(@Nullable BlockEntity be, String problem) {
+        report(be, problem, null);
+    }
 
-        if (be != null) {
-            message += " at " + be.getBlockPos();
+    public static void report(@Nullable BlockEntity be, String problem, @Nullable Throwable cause) {
+        String message = be == null ? problem : problem + " at " + be.getBlockPos();
+
+        if (!FMLEnvironment.production) {
+            throw new IllegalStateException(message, cause);
         }
 
-        if (!FMLEnvironment.production) throw new IllegalStateException(message);
-        CreateSwitchboard.LOGGER.error("{}, skipping", message);
+        CreateSwitchboard.LOGGER.error(message, cause);
     }
 }
