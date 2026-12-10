@@ -21,14 +21,3 @@ public class SwitchboardRegistries {
         event.register(PANEL_TYPES);
     }
 }
-
-/*
- Example usage (didn't want to put it in that class, since it's content, not api work) :
- ```java
- public static final DeferredRegister<PanelType> OWN_PANEL_TYPES =
-         DeferredRegister.create(PANEL_TYPE_KEY, CreateSwitchboard.MODID);
-
- public static final DeferredHolder<PanelType, PanelType> BLANK =
-         OWN_PANEL_TYPES.register("blank", () -> new BlankPanelType());
- ```
-*/
